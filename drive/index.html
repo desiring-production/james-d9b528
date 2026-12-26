@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Drive the robots on your floor</title><base href="../">
+<script src="trail.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#17122e"><meta name="robots" content="noindex"><link rel="icon" href="data:,">
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/addons/"}}</script>
+<script src="drive/xr/xr.js" async data-preload-chunks="slam" onerror="window.xrFailed=1"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#17122e;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#fff}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#r{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:1}
+#start{position:fixed;inset:0;background:#17122e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px 28px calc(env(safe-area-inset-bottom) + 24px);text-align:center;z-index:6}
+#start h1{font-size:27px;line-height:1.2;margin:0;font-weight:700;text-wrap:balance}#start p{margin:0;font-size:17px;line-height:1.45;color:#d9d3ef;max-width:19em}
+button{font:600 17px/1 inherit;font-family:inherit;color:#17122e;background:#b7f23c;border:0;border-radius:99px;padding:0 24px;min-height:54px;touch-action:manipulation}button:active{transform:scale(.96)}button:disabled{opacity:.5}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#go{font-size:20px;min-height:66px;padding:0 38px}
+#legal{position:absolute;left:20px;right:20px;bottom:calc(env(safe-area-inset-bottom) + 14px);font-size:11px;line-height:1.4;color:#a79fc9}#legal a{color:inherit}
+#say{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 16px);transform:translateX(-50%);max-width:calc(100% - 32px);width:max-content;background:#17122ee0;border-radius:18px;padding:12px 18px;font-size:16px;line-height:1.35;text-align:center;z-index:8;transition:opacity .4s}#say:empty{opacity:0}
+#ui{display:none}#ui.on{display:block}#ui button{position:fixed;z-index:5;box-shadow:0 4px 16px #0005;padding:0 18px}
+#ui .who{top:calc(env(safe-area-inset-top) + 14px);background:#ffffffe6;min-height:50px;padding:0 16px;font-size:16px}#ui .who.pick{background:#b7f23c}#p{right:calc(env(safe-area-inset-right) + 14px)}#g{right:calc(env(safe-area-inset-right) + 146px)}
+#boom{right:calc(env(safe-area-inset-right) + 20px);bottom:calc(env(safe-area-inset-bottom) + 92px);width:104px;height:104px;border-radius:50%!important;padding:0!important;background:radial-gradient(circle at 38% 30%,#ffb066,#ff7a1a 58%,#d95c06)!important}#boom[hidden]{display:none}
+#here{right:calc(env(safe-area-inset-right) + 14px);bottom:calc(env(safe-area-inset-bottom) + 18px);background:#17122ee6!important;color:#fff!important}
+#pad{position:fixed;left:calc(env(safe-area-inset-left) + 16px);bottom:calc(env(safe-area-inset-bottom) + 18px);width:164px;height:164px;border-radius:50%;z-index:5;touch-action:none;background:radial-gradient(circle,#4a2a8c99 0 40%,#2b1560b3 72%);border:3px solid #b7f23c80;box-shadow:0 5px 20px #0005}
+#pad::before{content:'';position:absolute;inset:12px;background:conic-gradient(from -10deg,#b7f23c 0 20deg,#0000 0 90deg,#b7f23c 0 110deg,#0000 0 180deg,#b7f23c 0 200deg,#0000 0 270deg,#b7f23c 0 290deg,#0000 0);border-radius:50%;-webkit-mask:radial-gradient(circle,#0000 0 62px,#000 63px 69px,#0000 70px);mask:radial-gradient(circle,#0000 0 62px,#000 63px 69px,#0000 70px);opacity:.8}
+#pad i{position:absolute;left:50%;top:50%;width:74px;height:74px;margin:-37px;border-radius:50%;background:radial-gradient(circle at 36% 28%,#e6ff9a,#b7f23c 48%,#7fb312);box-shadow:0 5px 12px #0007;transition:transform .12s ease-out;will-change:transform}#pad.on i{transition:none}#pad.on{border-color:#b7f23c}
+#back{position:fixed;left:calc(env(safe-area-inset-left) + 14px);top:calc(env(safe-area-inset-top) + 14px);width:54px;height:54px;border-radius:50%;background:#17122ee0;color:#fff;display:grid;place-items:center;z-index:9;box-shadow:0 4px 16px #0005}#say{top:calc(env(safe-area-inset-top) + 80px)!important}
+</style></head>
+<body><canvas id="c" aria-label="The room through the camera, with two robots on the floor"></canvas><canvas id="r" aria-hidden="true"></canvas>
+<div id="start"><h1>Drive the robots on your real floor</h1><p>Turn the lights on, point the phone at the floor, and allow the camera and motion when it asks.</p><button id="go">Start the camera</button>
+<div id="legal">Room tracking: 8th Wall XR Engine, made by Niantic Spatial, Inc. © 2026 Niantic Spatial, Inc. All rights reserved. Used under the <a href="drive/xr/LICENSE.txt" target="_blank">XR Engine License Agreement</a>, which disclaims all warranties.</div></div>
+<a id="back" href="./" aria-label="Back to the room"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg></a>
+<div id="say" role="status"></div>
+<div id="ui"><button id="g" class="who pick">Gecko</button><button id="p" class="who">Explodapede</button><button id="boom" hidden>Burst</button><button id="here">Put them here</button><div id="pad" role="application" aria-label="Drive the robot"><i></i></div></div>
+<script type="module" src="drive/drive.js"></script></body></html>
